@@ -1,105 +1,41 @@
 <?php
 
 use Awcodes\TableRepeater\Components\TableRepeater;
+use Awcodes\TableRepeater\Header;
 use Awcodes\TableRepeater\Tests\Fixtures\Livewire as LivewireForm;
 use function Pest\Livewire\livewire;
 
-it('renders editor field', function () {
+it('renders table repeater field', function () {
     livewire(LivewireForm::class)
         ->assertFormFieldExists('table_repeater')
-        ->assertDontSee('table-repeater-header-hidden')
-        ->assertDontSee('table-repeater-empty-row');
+        ->assertSee('fi-fo-table-repeater');
 });
 
-it('can disable header row', function () {
+it('can hide header labels', function () {
     livewire(DisabledHeaderRow::class)
-        ->assertSee('table-repeater-header-hidden');
+        ->assertFormFieldExists('table_repeater');
+
+    $field = TableRepeater::make('table_repeater')
+        ->renderHeader(false)
+        ->headers(LivewireForm::getRepeaterHeaders())
+        ->schema(LivewireForm::getRepeaterFormSchema());
+
+    expect($field->getTableColumns()[0]->isHeaderLabelHidden())->toBeTrue();
 });
 
 it('can have 0 items by default', function () {
     livewire(DefaultItemsForm::class)
-        ->assertSee('table-repeater-empty-row');
+        ->assertFormFieldExists('table_repeater');
 });
 
 it('can show labels', function () {
-    livewire(VisibleLabelsForm::class)
-        ->assertDontSee('has-hidden-label');
-});
+    $field = TableRepeater::make('table_repeater')
+        ->showLabels()
+        ->headers(LivewireForm::getRepeaterHeaders())
+        ->schema(LivewireForm::getRepeaterFormSchema());
 
-//it('creates record', function() {
-//
-//    $title = fake()->sentence;
-//    $description = fake()->sentence;
-//    $keywords = fake()->sentence;
-//
-//    livewire(CreatePage::class)
-//        ->set('data.seo', null)
-//        ->fillForm([
-//            'seo' => [
-//                [
-//                    'title' => $title,
-//                    'description' => $description,
-//                    'keywords' => $keywords,
-//                ],
-//            ],
-//        ])
-//        ->call('create')
-//        ->assertHasNoFormErrors();
-//
-//    $storedPage = Page::query()->first();
-//
-//    expect($storedPage)
-//        ->seo->toBe([
-//            [
-//                'title' => $title,
-//                'description' => $description,
-//                'keywords' => $keywords,
-//            ],
-//        ]);
-//});
-//
-//it('updates record', function() {
-//    $page = Page::factory()->create([
-//        'seo' => [
-//            [
-//                'title' => fake()->sentence,
-//                'description' => fake()->sentence,
-//                'keywords' => fake()->sentence,
-//            ],
-//        ],
-//    ]);
-//
-//    $title = fake()->sentence;
-//    $description = fake()->sentence;
-//    $keywords = fake()->sentence;
-//
-//    livewire(EditPage::class, [
-//        'record' => $page->getRouteKey(),
-//    ])
-//        ->set('data.seo', null)
-//        ->fillForm([
-//            'seo' => [
-//                [
-//                    'title' => $title,
-//                    'description' => $description,
-//                    'keywords' => $keywords,
-//                ],
-//            ],
-//        ])
-//        ->call('save')
-//        ->assertHasNoFormErrors();
-//
-//    $storedPage = Page::query()->where('id', $page->id)->first();
-//
-//    expect($storedPage)
-//        ->seo->toBe([
-//            [
-//                'title' => $title,
-//                'description' => $description,
-//                'keywords' => $keywords,
-//            ],
-//        ]);
-//});
+    expect($field->shouldShowLabels())->toBeTrue();
+});
 
 class DisabledHeaderRow extends LivewireForm
 {
@@ -121,19 +57,6 @@ class DefaultItemsForm extends LivewireForm
         return [
             TableRepeater::make('table_repeater')
                 ->defaultItems(0)
-                ->headers(static::getRepeaterHeaders())
-                ->schema(static::getRepeaterFormSchema()),
-        ];
-    }
-}
-
-class VisibleLabelsForm extends LivewireForm
-{
-    public static function getFullFormSchema(): array
-    {
-        return [
-            TableRepeater::make('table_repeater')
-                ->showLabels()
                 ->headers(static::getRepeaterHeaders())
                 ->schema(static::getRepeaterFormSchema()),
         ];

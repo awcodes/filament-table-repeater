@@ -10,8 +10,10 @@ class TableRepeaterServiceProvider extends PackageServiceProvider
     public function configurePackage(Package $package): void
     {
         $package->name('table-repeater')
-            ->hasAssets()
-            ->hasTranslations()
-            ->hasViews();
+            ->hasTranslations();
+
+        // Views/CSS from 3.x are no longer required: rendering uses Filament's
+        // native table repeater (fi-fo-table-repeater). Translations remain for
+        // any leftover empty-state / legacy strings.
     }
 }

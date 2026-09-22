@@ -2,107 +2,78 @@
 
 use Awcodes\TableRepeater\Components\TableRepeater;
 use Awcodes\TableRepeater\Header;
-use Awcodes\TableRepeater\Tests\Fixtures\Livewire;
-use Filament\Forms\ComponentContainer;
+use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\TextInput;
 use Filament\Support\Enums\Alignment;
 
-beforeEach(function () {
-    $this->field = (new TableRepeater('table_repeater'))
-        ->container(ComponentContainer::make(Livewire::make()));
-});
-
-it('has headers by default', function () {
+it('stores headers', function () {
     $header = Header::make('Name');
 
-    $this->field
-        ->headers([
-            $header,
-        ])
+    $field = TableRepeater::make('table_repeater')
+        ->headers([$header])
         ->schema([
             TextInput::make('name'),
         ]);
 
-    expect($this->field->getHeaders())
+    expect($field->getHeaders())
         ->toBeArray()
         ->toContain($header);
 });
 
-it('has headers with default items 0', function () {
-    $header = Header::make('Name');
-
-    $this->field
-        ->defaultItems(0)
+it('maps headers to native table columns', function () {
+    $field = TableRepeater::make('table_repeater')
         ->headers([
-            $header,
+            Header::make('name')->width('150px')->markAsRequired(),
+            Header::make('role')->align(Alignment::Center),
         ])
         ->schema([
             TextInput::make('name'),
+            TextInput::make('role'),
         ]);
 
-    expect($this->field->getHeaders())
-        ->toBeArray()
-        ->toContain($header);
+    expect($field->isTable())->toBeTrue();
+
+    $columns = $field->getTableColumns();
+
+    expect($columns)->toHaveCount(2)
+        ->and($columns[0])->toBeInstanceOf(TableColumn::class)
+        ->and($columns[0]->getLabel())->toEqual('Name')
+        ->and($columns[0]->getWidth())->toEqual('150px')
+        ->and($columns[0]->isMarkedAsRequired())->toBeTrue()
+        ->and($columns[1]->getAlignment())->toEqual(Alignment::Center);
 });
 
-it('respects header widths', function () {
-    $header = Header::make('Name')->width('150px');
-
-    $this->field
-        ->headers([
-            $header,
-        ])
-        ->schema([
-            TextInput::make('name'),
-        ]);
-
-    expect($this->field->getHeaders())
-        ->toBeArray()
-        ->toContain($header)
-        ->and($header->getWidth())->toEqual('150px');
-});
-
-it('respects header alignment', function () {
-    $header = Header::make('Name')->align(Alignment::Center);
-
-    $this->field
-        ->headers([
-            $header,
-        ])
-        ->schema([
-            TextInput::make('name'),
-        ]);
-
-    expect($this->field->getHeaders())
-        ->toBeArray()
-        ->toContain($header)
-        ->and($header->getAlignment())->toEqual(Alignment::Center);
-});
-
-it('can hide header', function () {
-    $header = Header::make('Name');
-
-    $this->field
-        ->headers([
-            $header,
-        ])
+it('can hide header labels via renderHeader(false)', function () {
+    $field = TableRepeater::make('table_repeater')
+        ->headers([Header::make('Name')])
         ->renderHeader(false)
         ->schema([
             TextInput::make('name'),
         ]);
 
-    expect($this->field->getHeaders())
-        ->toBeArray()
-        ->toContain($header)
-        ->and($this->field->shouldRenderHeader())->toBeFalse();
+    expect($field->shouldRenderHeader())->toBeFalse()
+        ->and($field->getTableColumns()[0]->isHeaderLabelHidden())->toBeTrue();
 });
 
-it('shows field labels', function () {
-    $this->field
-        ->showLabels()
+it('maps streamlined to compact', function () {
+    $field = TableRepeater::make('table_repeater')
+        ->headers([Header::make('Name')])
+        ->streamlined()
         ->schema([
             TextInput::make('name'),
         ]);
 
-    expect($this->field->shouldShowLabels())->toBeTrue();
+    expect($field->isStreamlined())->toBeTrue()
+        ->and($field->isCompact())->toBeTrue();
+});
+
+it('shows field labels when requested', function () {
+    $field = TableRepeater::make('table_repeater')
+        ->showLabels()
+        ->headers([Header::make('Name')])
+        ->schema([
+            TextInput::make('name'),
+        ]);
+
+    expect($field->shouldShowLabels())->toBeTrue();
 });

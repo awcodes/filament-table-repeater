@@ -1,17 +1,19 @@
 name: "Tests"
 
 on:
-  pull_request:
-    types:
-      - opened
+  push:
     branches:
+      - 5.x
+      - filament-v5
+  pull_request:
+    branches:
+      - 5.x
       - 3.x
     paths:
       - '**.php'
-      - '.github/workflows/run-tests.yml'
+      - '.github/workflows/tests.yml'
       - 'phpunit.xml.dist'
       - 'composer.json'
-      - 'composer.lock'
 
 jobs:
   run-tests:
@@ -19,24 +21,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: [8.2, 8.1]
-        laravel: [10.*]
+        php: [8.3, 8.4]
+        laravel: [12.*, 13.*]
         dependency-version: [prefer-stable]
         include:
-          - laravel: 10.*
-            testbench: 8.*
+          - laravel: 12.*
+            testbench: 10.*
+          - laravel: 13.*
+            testbench: 11.*
 
     name: P${{ matrix.php }} - L${{ matrix.laravel }} - ${{ matrix.dependency-version }}
 
     steps:
       - name: "Checkout code"
-        uses: actions/checkout@v7
-
-      - name: "Cache dependencies"
-        uses: actions/cache@v6
-        with:
-          path: ~/.composer/cache/files
-          key: dependencies-laravel-${{ matrix.laravel }}-php-${{ matrix.php }}-composer-${{ hashFiles('composer.json') }}
+        uses: actions/checkout@v4
 
       - name: "Setup PHP"
         uses: shivammathur/setup-php@v2
@@ -47,7 +45,7 @@ jobs:
 
       - name: "Install dependencies"
         run: |
-          composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" "filament/forms" --no-interaction --no-update
+          composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" "filament/forms:^5.0" --no-interaction --no-update
           composer update --${{ matrix.dependency-version }} --prefer-dist --no-interaction
 
       - name: "Execute tests"

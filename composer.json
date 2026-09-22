@@ -1,6 +1,6 @@
 {
     "name": "awcodes/filament-table-repeater",
-    "description": "A modified version of the Filament Forms Repeater to display it as a table.",
+    "description": "Compatibility bridge for Awcodes TableRepeater on Filament v5 (native Repeater table mode).",
     "keywords": [
         "awcodes",
         "laravel",
@@ -15,23 +15,25 @@
             "name": "Adam Weston",
             "email": "awcodes1@gmail.com",
             "role": "Developer"
+        },
+        {
+            "name": "John Rivera",
+            "email": "johnriveragonzalez7@gmail.com",
+            "role": "Contributor"
         }
     ],
     "require": {
-        "php": "^8.1",
-        "filament/forms": "^3.2.116",
-        "spatie/laravel-package-tools": "^1.13.5"
+        "php": "^8.2",
+        "filament/forms": "^5.0",
+        "spatie/laravel-package-tools": "^1.16"
     },
     "require-dev": {
-        "laravel/pint": "^1.0",
-        "nunomaduro/collision": "^7.0",
-        "orchestra/testbench": "^8.0",
-        "pestphp/pest": "^2.0",
-        "pestphp/pest-plugin-faker": "^2.0",
-        "pestphp/pest-plugin-laravel": "^2.0",
-        "pestphp/pest-plugin-livewire": "^2.0",
-        "phpunit/phpunit": "^10.0",
-        "spatie/laravel-ray": "^1.26"
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^10.0|^11.0",
+        "pestphp/pest": "^3.0|^4.0",
+        "pestphp/pest-plugin-laravel": "^3.0|^4.0",
+        "pestphp/pest-plugin-livewire": "^3.0|^4.0",
+        "phpunit/phpunit": "^11.0|^12.0"
     },
     "autoload": {
         "psr-4": {
@@ -46,7 +48,8 @@
     },
     "scripts": {
         "pint": "vendor/bin/pint",
-        "pest": "vendor/bin/pest"
+        "pest": "vendor/bin/pest",
+        "test": "vendor/bin/pest"
     },
     "config": {
         "sort-packages": true,

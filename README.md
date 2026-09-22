@@ -1,185 +1,107 @@
-> [!Warning]
-> This package is deprecated. As of Filament v4 the native Repeater covers the use case of this package and it is not needed anymore.
-
 # Table Repeater Plugin
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/awcodes/filament-table-repeater.svg?style=flat-square)](https://packagist.org/packages/awcodes/filament-table-repeater)
 [![Total Downloads](https://img.shields.io/packagist/dt/awcodes/filament-table-repeater.svg?style=flat-square)](https://packagist.org/packages/awcodes/filament-table-repeater)
 
-<img src="https://res.cloudinary.com/aw-codes/image/upload/w_1200,f_auto,q_auto/plugins/table-repeater/awcodes-table-repeater.jpg" alt="table repeater opengraph image" width="1200" height="auto" class="filament-hidden" style="width: 100%;" />
+> [!Warning]
+> This package remains **deprecated** as a standalone UI implementation. As of Filament v4, table repeaters ship in core. The `5.x` branch is a **compatibility bridge**: it keeps the Awcodes `TableRepeater` / `Header` API and maps it onto Filament’s native `Repeater::table()` + `TableColumn`.
 
-## Filament v4
+## Filament v5 (`5.x`)
 
-> [!NOTE]
-> In Filament v4, Table Repeaters are built into Core. For more information, see the [Filament documentation](https://filamentphp.com/docs/4.x/forms/repeater#table-repeaters).
+Prefer the native API when possible:
 
-## Upgrade Guide for 2.x to 3.x
+```php
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
 
-1. Rename you use statements from `Awcodes\FilamentTableRepeater` to `Awcodes\TableRepeater`.
-2. Run `npm run build` to update your theme file.
-3. See [Headers](#headers) for changes to the `headers()` method.
+Repeater::make('members')
+    ->table([
+        TableColumn::make('Name'),
+        TableColumn::make('Role'),
+    ])
+    ->compact()
+    ->schema([
+        // ...
+    ]);
+```
 
-<!-- [docs_start] -->
+See the [Filament v5 Repeater docs](https://filamentphp.com/docs/5.x/forms/repeater#table-repeaters).
 
-## Installation
+### Why this bridge?
 
-You can install the package via composer:
+Apps that still call `Awcodes\TableRepeater\Components\TableRepeater` and `Header::make()` can upgrade to Filament v5 without rewriting every form. Internally:
+
+| Awcodes API | Filament v5 native |
+| --- | --- |
+| `headers([Header::make(...)])` | `table([TableColumn::make(...)])` |
+| `streamlined()` | `compact()` |
+| Custom Blade / theme CSS | Core `fi-fo-table-repeater` markup |
+| `stackAt()` | Stored for BC; stacking is handled by Filament |
+
+### Installation (5.x)
 
 ```bash
-composer require awcodes/filament-table-repeater
+composer require awcodes/filament-table-repeater:^5.0
 ```
 
-In an effort to align with Filament's theming methodology you will need to use a custom theme to use this plugin.
+No custom theme import is required for Filament v5 when using this bridge.
 
-> [!IMPORTANT]
-> If you have not set up a custom theme and are using a Panel follow the instructions in the [Filament Docs](https://filamentphp.com/docs/3.x/panels/themes#creating-a-custom-theme) first. The following applies to both the Panels Package and the standalone Forms package.
-
-1. Import the plugin's stylesheet in your theme's css file.
-
-```css
-@import '<path-to-vendor>/awcodes/filament-table-repeater/resources/css/plugin.css';
-```
-
-2. Add the plugin's views to your `tailwind.config.js` file.
-
-```js
-content: [
-    '<path-to-vendor>/awcodes/filament-table-repeater/resources/**/*.blade.php',
-]
-```
-
-## Usage
-
-This field has most of the same functionality of the [Filament Forms Repeater](https://filamentphp.com/docs/3.x/forms/fields/repeater) field. The main exception is that this field can not be collapsed.
+### Usage (unchanged API)
 
 ```php
 use Awcodes\TableRepeater\Components\TableRepeater;
 use Awcodes\TableRepeater\Header;
+use Filament\Support\Enums\Alignment;
 
 TableRepeater::make('users')
-     ->headers([
-        Header::make('name')->width('150px'),
+    ->headers([
+        Header::make('name')->width('150px')->markAsRequired(),
+        Header::make('email')->align(Alignment::Center),
     ])
     ->schema([
-        ...
+        // fields matching header order
     ])
-    ->columnSpan('full')
+    ->streamlined() // alias of compact()
+    ->columnSpan('full');
 ```
 
-### Headers
-
-To add headers use the `headers()` method. and pass in an array of `Header` components.
+#### Headers
 
 ```php
-use Awcodes\TableRepeater\Header;
-
 TableRepeater::make('users')
     ->headers([
         Header::make('name'),
         Header::make('email'),
-    ])
+    ]);
 ```
 
-#### Header Alignment
+- `Header::make('name')->align(Alignment::Center)`
+- `Header::make('name')->width('150px')`
+- `Header::make('name')->markAsRequired()`
+- `->renderHeader(false)` — keeps accessible labels via `hiddenHeaderLabel()` on native columns
 
-To align the headers of the table use the `align()` method, passing in one of the Filament Alignment enums.
+#### Labels
 
-```php
-use Filament\Support\Enums\Alignment;
+Field labels are hidden by default (table headers replace them). Use `->showLabels()` to show them.
 
-Header::make('name')
-    ->align(Alignment::Center)
-```
+#### Empty label / stackAt / extraActions
 
-#### Header Width
+- `emptyLabel()` is retained for API compatibility (native empty UI differs).
+- `stackAt()` is retained for API compatibility; responsive behaviour comes from Filament.
+- `extraActions()` still registers footer actions next to Add (same idea as before).
 
-To set the width of the headers of the table use the `width()` method.
+## Migration to native Repeater
 
-```php
-Header::make('name')
-    ->width('150px')
-```
+When you no longer need the Awcodes class names:
 
-#### Marking Columns as Required
+1. Replace `TableRepeater::make()` with `Repeater::make()->table([...])`.
+2. Replace each `Header::make($name)` with `TableColumn::make($label)`.
+3. Replace `streamlined()` with `compact()`.
+4. Remove this package from `composer.json`.
 
-To mark a column as required use the `markAsRequired()` method.
+## Filament v3
 
-```php
-Header::make('name')
-    ->markAsRequired()
-```
-
-#### Hiding the header
-
-Even if you do not want to show a header, you should still add them to be compliant with accessibility standards. You can hide the header though with the `renderHeader()` method.
-
-```php
-TableRepeater::make('users')
-    ->headers(...)
-    ->renderHeader(false)
-```
-
-### Labels
-
-By default, form component labels will be set to hidden. To show them use the `showLabels()` method.
-
-```php
-TableRepeater::make('users')
-    ->showLabels()
-```
-
-### Empty State Label
-
-To customize the text shown when the table is empty, use the `emptyLabel()` method.
-
-```php
-TableRepeater::make('users')
-    ->emptyLabel('There are no users registered.')
-```
-
-Alternatively, you can hide the empty label with `emptyLabel(false)`.
-
-### Break Point
-
-Below a specific break point the table will render as a set of panels to 
-make working with data easier on mobile devices. The default is 'md', but 
-can be overridden with the `stackAt()` method.
-
-```php
-use Filament\Support\Enums\MaxWidth;
-
-TableRepeater::make('users')
-    ->stackAt(MaxWidth::Medium)
-```
-
-### Appearance
-
-If you prefer for the fields to be more inline with the table. You can change the appearance of the table with the `streamlined()` method.
-
-```php
-TableRepeater::make('users')
-    ->streamlined()
-```
-
-### Extra Actions
-
-TableRepeater supports the same `extraItemActions()` as the native Filament repeater. You may also add extra actions below the table with the `extraActions()` method. These will appear next to the 'Add' button or in place of the 'Add' button if it is hidden.
-
-```php
-TableRepeater::make('users')
-    ->extraActions([
-        Action::make('exportData')
-            ->icon('heroicon-m-inbox-arrow-down')
-            ->action(function (TableRepeater $component): void {
-                Notification::make('export_data')
-                    ->success()
-                    ->title('Data exported.')
-                    ->send();
-            }),
-    ])
-```
-
-<!-- [docs_end] -->
+Use the `3.x` branch / `^3.0` releases for Filament v3 (original custom view + theme CSS).
 
 ## Changelog
 
@@ -196,6 +118,7 @@ Please review [our security policy](../../security/policy) on how to report secu
 ## Credits
 
 - [Adam Weston](https://github.com/awcodes)
+- [John Rivera](https://github.com/Johnrivera7) (Filament v5 compatibility bridge)
 - [All Contributors](../../contributors)
 
 ## License

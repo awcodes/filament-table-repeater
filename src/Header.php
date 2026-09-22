@@ -18,7 +18,7 @@ class Header
         public string | Closure | Alignment | null $align = null,
         public string | Closure | null $width = null,
         public bool | Closure | null $isRequired = null,
-    ){}
+    ) {}
 
     public static function make(string $name): static
     {
